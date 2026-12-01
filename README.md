@@ -1,10 +1,10 @@
 # Recommend Articles by Author — OJS plugin
 
 [![OJS](https://img.shields.io/badge/OJS-3.5-brightgreen)](https://pkp.sfu.ca/ojs/)
-[![Version](https://img.shields.io/badge/version-2.1.0.0-blue)](version.xml)
+[![Version](https://img.shields.io/badge/version-2.1.0.1-blue)](version.xml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-lightgrey)](LICENSE)
 
-**⬇️ Install package:** [OJS 3.5](https://github.com/OJSBR/recommendByAuthor/releases/download/2.1.0.0/recommendByAuthor-2.1.0.0.tar.gz) · [OJS 3.3](https://github.com/OJSBR/recommendByAuthor/releases/download/2.0.0.1-ojs3.3/recommendByAuthor-2.0.0.1-ojs3.3.tar.gz) — or browse all [Releases](../../releases).
+**⬇️ Install package:** [OJS 3.5](https://github.com/OJSBR/recommendByAuthor/releases/download/2.1.0.1/recommendByAuthor-2.1.0.1.tar.gz) · [OJS 3.3](https://github.com/OJSBR/recommendByAuthor/releases/download/2.0.0.1-ojs3.3/recommendByAuthor-2.0.0.1-ojs3.3.tar.gz) — or browse all [Releases](../../releases).
 
 The **"Most read articles by the same author(s)"** section on the article page — the same
 feature journals already know, rebuilt so that it is **read from a cache instead of computed
@@ -20,7 +20,7 @@ while a reader waits**.
 
 | OJS version | Branch | Plugin release |
 |-------------|--------|----------------|
-| OJS 3.5.x   | [`stable-3_5_0`](../../tree/stable-3_5_0) *(default)* | 2.1.0.0 |
+| OJS 3.5.x   | [`stable-3_5_0`](../../tree/stable-3_5_0) *(default)* | 2.1.0.1 |
 | OJS 3.3.x   | [`stable-3_3_0`](../../tree/stable-3_3_0) | 2.0.0.1-ojs3.3 |
 
 ## The problem
@@ -149,6 +149,8 @@ no path from a page view to expensive work.
 
 ## How it works (technical)
 
+- **2.1.0.1:** a page of the list that is not a number in the address (robots send anything) is the first
+  page, instead of an error that left the section out.
 - **Since 2.1.0.0 the ranking by views and downloads is added up day by day.** It is kept between runs
   and brought up to date once a day, at a time of its own for each journal (between 21:30 and 00:30,
   after the statistics of the day and before the backups), adding up only the days since the last time
@@ -239,7 +241,7 @@ calculada enquanto o leitor espera**.
 
 | Versão do OJS | Branch | Versão do plugin |
 |---------------|--------|------------------|
-| OJS 3.5.x     | [`stable-3_5_0`](../../tree/stable-3_5_0) *(padrão)* | 2.1.0.0 |
+| OJS 3.5.x     | [`stable-3_5_0`](../../tree/stable-3_5_0) *(padrão)* | 2.1.0.1 |
 | OJS 3.3.x     | [`stable-3_3_0`](../../tree/stable-3_3_0) | 2.0.0.1-ojs3.3 |
 
 ### O que faz
@@ -330,6 +332,8 @@ existe caminho entre uma visita e trabalho caro.
 
 ### Como funciona (técnico)
 
+- **2.1.0.1:** página da lista que não é número no endereço (robôs mandam qualquer coisa) vira a primeira
+  página, em vez de um erro que deixava a seção de fora.
 - **Desde a 2.1.0.0 a ordem por acessos e downloads é somada dia a dia.** Fica guardada entre as rodadas e é
   atualizada uma vez por dia, no horário de cada revista (entre 21:30 e 00:30), somando só os dias novos
   (até ontem), pelo índice de data da estatística que o cache de páginas da OJSBR cria. Soma completa na

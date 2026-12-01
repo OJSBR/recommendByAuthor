@@ -282,7 +282,8 @@ class RecommendByAuthorPlugin extends GenericPlugin implements HasTaskScheduler
 
         $request = Application::get()->getRequest();
         $rangeInfo = Handler::getRangeInfo($request, 'articlesBySameAuthor');
-        $page = $rangeInfo && $rangeInfo->isValid() ? $rangeInfo->getPage() : 1;
+        // The page comes from the address as typed (robots send anything): a whole number from 1 up.
+        $page = $rangeInfo && $rangeInfo->isValid() ? max(1, (int) $rangeInfo->getPage()) : 1;
 
         $key = implode(':', [
             'recommendByAuthor', 'html', $submissionId, $state->version,
