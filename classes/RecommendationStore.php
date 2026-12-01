@@ -248,32 +248,73 @@ class RecommendationStore
             return $this->dateRanking($contextId);
         }
 
-        return Cache::remember(
-            "recommendByAuthor:ranking:{$contextId}",
-            now()->addHours(max(1, $ttlHours)),
-            fn () => $this->metricRanking($contextId)
-        );
+        return $this->metricRanking($contextId);
+    }
+
+    /** When the rankings start to be brought up to date, local time (after the statistics of the day are loaded). */
+    public const RANKING_START = '21:30';
+
+    /** Minutes over which the journals are spread (each at its own time; the backups start at 01:00). */
+    public const RANKING_SPREAD = 180;
+
+    /** The minute of the evening a journal brings its ranking up to date: the same every day, different between journals. */
+    public static function rankingSlot(int $contextId): int
+    {
+        return (int) (crc32('recommendByAuthor:' . $contextId) % self::RANKING_SPREAD);
+    }
+
+    /** The start of the evening a time belongs to (after midnight it is still the evening before). */
+    public static function eveningStart(int $now): int
+    {
+        $start = (int) strtotime(date('Y-m-d', $now) . ' ' . self::RANKING_START);
+        return $now < $start ? (int) strtotime('-1 day', $start) : $start;
+    }
+
+    /** Whether the time of a journal has come this evening (and the night is not over). */
+    public static function rankingDue(int $contextId, ?int $now = null): bool
+    {
+        $now ??= time();
+        $start = self::eveningStart($now);
+        return $now >= $start + 60 * self::rankingSlot($contextId) && $now < $start + 60 * (self::RANKING_SPREAD + 240);
     }
 
     /**
      * Total views and downloads per submission -- the same measure, and the
      * same assoc types, the original plugin orders by.
+     *
+     * Kept between runs and brought up to date once a day, at the time of the journal, by adding up
+     * only the days since the last time (up to yesterday, the days the statistics are complete),
+     * through the index of the statistics by date (ojsbrPageCache): the whole table of a journal is
+     * no longer read on every refresh (up to 94 s on a large one). Counted again from all the rows
+     * the first time and on Sundays (statistics deleted or processed again).
+     *
+     * @param ?int $now The time (for the tests)
      */
-    private function metricRanking(int $contextId): array
+    public function metricRanking(int $contextId, ?int $now = null): array
     {
+        $now ??= time();
+        $key = "recommendByAuthor:ranking:v2:{$contextId}";
+        $yesterday = date('Y-m-d', strtotime('-1 day', $now));
+        $entry = Cache::get($key);
+        $fresh = is_array($entry) && isset($entry['until'], $entry['totals']);
+        if ($fresh && ($entry['until'] >= $yesterday || !self::rankingDue($contextId, $now))) {
+            return $entry['totals'];
+        }
+        $full = !$fresh || (date('w', $now) === '0' && ($entry['fullOn'] ?? '') !== date('Y-m-d', $now));
+        $totals = $full ? [] : $entry['totals'];
         $rows = DB::table('metrics_submission')
             ->where('context_id', $contextId)
             ->whereIn('assoc_type', [Application::ASSOC_TYPE_SUBMISSION, Application::ASSOC_TYPE_SUBMISSION_FILE])
+            ->when(!$full, fn ($q) => $q->where('date', '>', $entry['until']))
+            ->where('date', '<=', $yesterday)
             ->groupBy('submission_id')
             ->select('submission_id', DB::raw('SUM(metric) as value'))
             ->get();
-
-        $ranking = [];
         foreach ($rows as $row) {
-            $ranking[(int) $row->submission_id] = (int) $row->value;
+            $totals[(int) $row->submission_id] = ($totals[(int) $row->submission_id] ?? 0) + (int) $row->value;
         }
-
-        return $ranking;
+        Cache::forever($key, ['until' => $yesterday, 'totals' => $totals, 'fullOn' => $full ? date('Y-m-d', $now) : ($entry['fullOn'] ?? '')]);
+        return $totals;
     }
 
     /**

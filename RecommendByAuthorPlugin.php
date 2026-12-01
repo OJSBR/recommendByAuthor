@@ -150,7 +150,6 @@ class RecommendByAuthorPlugin extends GenericPlugin implements HasTaskScheduler
      * The plugin is site-wide, as it always was, so the settings live with the
      * site rather than with each journal.
      *
-     * @return mixed
      */
     public function getPluginSetting(string $name)
     {
