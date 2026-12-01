@@ -8,7 +8,7 @@
 set +e
 status=0
 
-npx cypress run  --headless --browser chrome  --config '{"specPattern":["plugins/generic/recommendByAuthor/cypress/tests/functional/*.cy.js"]}'
+npx cypress run  --headless --browser "${PKP_CYPRESS_BROWSER:-chrome}"  --config '{"specPattern":["plugins/generic/recommendByAuthor/cypress/tests/functional/*.cy.js"]}'
 cypress=$?
 [ $cypress -ne 0 ] && status=$cypress
 
